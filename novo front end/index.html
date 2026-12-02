@@ -31,7 +31,7 @@
 
     a { color: inherit; }
 
-    .topo {
+    .header {
       background: var(--azul);
       height: 100px;
       padding: 0 28px;
@@ -40,7 +40,7 @@
       justify-content: space-between;
     }
 
-    .logo {
+    .header__marca {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -48,31 +48,75 @@
       color: #fff;
       text-decoration: none;
     }
-    .logo-circulo {
+    .header__logo {
       width: 68px;
       height: 68px;
       border-radius: 50%;
       flex-shrink: 0;
-      display: block;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .header__logo img {
+      width: 100%;
+      height: 100%;
       object-fit: contain;
     }
-    .logo-textos {
+    .header__titulo {
+      display: flex;
+      flex-direction: column;
       min-width: 0;
       font-size: clamp(16px, 2.4vw, 24px);
       line-height: 1.15;
     }
-    .logo-nome {
+    .header__titulo strong {
       display: block;
       font-weight: 700;
       color: #0e0000;
       transform: translateY(-2px);
     }
-    .logo-escola {
+    .header__titulo span {
       display: block;
       color: #0e0000;
       font-size: 0.42em;
       font-style: italic;
       line-height: 1;
+    }
+
+    .header__navegacao {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      margin-right: 16px;
+    }
+    .header__navegacao a {
+      padding: 7px 10px;
+      border-radius: 3px;
+      color: #111;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .header__navegacao a:hover,
+    .header__navegacao a[aria-current="page"] {
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .header__acoes {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header__icone {
+      display: flex;
+      color: #000;
+      cursor: pointer;
+    }
+    .header__icone svg {
+      width: 24px;
+      height: 24px;
     }
 
     .conteudo {
@@ -82,17 +126,15 @@
     }
 
     .barra-busca {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 22px;
+      display: flex;
       margin-bottom: 18px;
       color: #0e0000;
     }
 
     .campo-busca {
       position: relative;
-      grid-column: span 4;
-      flex: 1;
+      width: 100%;
+      min-width: 0;
       display: flex;
       align-items: center;
       background: var(--cinza);
@@ -164,10 +206,37 @@
       cursor: pointer;
     }
     .btn-primario { background: var(--cinza); color: #0a0000; }
-    .barra-busca > .btn-primario {
-      grid-column: 5;
-      width: 100%;
+
+    .dialog-sugestao {
+      width: min(440px, calc(100% - 32px));
+      margin: auto;
+      padding: 22px;
+      border: none;
+      border-radius: var(--raio);
+      box-shadow: var(--sombra);
     }
+    .dialog-sugestao::backdrop { background: rgba(0, 0, 0, 0.5); }
+    .dialog-sugestao form { display: flex; flex-direction: column; gap: 12px; }
+    .dialog-sugestao h2 { font-size: 19px; }
+    .dialog-sugestao p { font-size: 14px; color: var(--texto-suave); }
+    .dialog-sugestao label { font-size: 14px; font-weight: 600; }
+    .dialog-sugestao textarea {
+      min-height: 110px;
+      padding: 10px;
+      border: 1px solid var(--cinza-escuro);
+      border-radius: var(--raio);
+      font: inherit;
+      resize: vertical;
+    }
+    .dialog-sugestao textarea:focus { outline: 2px solid var(--azul); }
+    .dialog-sugestao .acoes-sugestao {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .dialog-sugestao .mensagem-sugestao { min-height: 1em; }
+    .dialog-sugestao button:disabled { cursor: wait; opacity: 0.6; }
+
     .btn-link {
       background: none;
       border: none;
@@ -320,20 +389,27 @@
     .toast.visivel { opacity: 1; transform: translate(-50%, 0); }
 
     @media (max-width: 919px) and (min-width: 701px) {
-      .barra-busca { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .campo-busca { grid-column: span 3; }
-      .barra-busca > .btn-primario { grid-column: 4; }
       .grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
 
     @media (max-width: 700px) {
-      .topo { height: 76px; padding: 0 16px; }
-      .logo-circulo { width: 52px; height: 52px; }
-      .logo { gap: 10px; }
-      .logo-textos { font-size: clamp(14px, 4vw, 18px); }
-      .barra-busca { grid-template-columns: 1fr; gap: 10px; }
-      .campo-busca { grid-column: 1; min-height: 38px; }
-      .barra-busca > .btn-primario { grid-column: 1; }
+      .header {
+        height: auto;
+        min-height: 76px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 0 16px 8px;
+      }
+      .header__logo { width: 52px; height: 52px; }
+      .header__marca { gap: 10px; }
+      .header__titulo { font-size: clamp(14px, 4vw, 18px); }
+      .header__navegacao {
+        order: 3;
+        width: 100%;
+        margin: 8px 0 0;
+      }
+      .header__navegacao a { flex: 1; text-align: center; }
+      .campo-busca { min-height: 38px; }
       .grade { grid-template-columns: repeat(2, 1fr); gap: 14px; }
       .detalhe { flex-direction: column; align-items: center; gap: 20px; }
       .detalhe-dados { align-self: stretch; }
@@ -341,14 +417,25 @@
   </style>
 </head>
 <body>
-  <header class="topo">
-    <a href="#" class="logo" id="logo-home" aria-label="Página inicial">
-      <img class="logo-circulo" src="./logo-biblioteca.png" alt="Logo da biblioteca" />
-      <span class="logo-textos">
-        <span class="logo-nome">Biblioteca Digital Sílvia Mafra</span>
-        <span class="logo-escola">Escola Estadual Humberto de Campos</span>
+  <header class="header">
+    <a href="#" class="header__marca" id="logo-home" aria-label="Página inicial">
+      <span class="header__logo">
+        <img src="./logo-biblioteca.png" alt="">
+      </span>
+      <span class="header__titulo">
+        <strong>Biblioteca Digital Sílvia Mafra</strong>
+        <span>Escola Estadual Humberto de Campos</span>
       </span>
     </a>
+    <nav class="header__navegacao" aria-label="Navegação do catálogo">
+      <a href="#catalogo-view" aria-current="page">Livros</a>
+      <a href="#dialog-sugestao" id="nav-sugerir-livro">Sugestões</a>
+    </nav>
+    <div class="header__acoes">
+      <a class="header__icone" href="./biblioteca-adm/login.html" aria-label="Entrar na área administrativa" title="Entrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+      </a>
+    </div>
   </header>
 
   <main class="conteudo">
@@ -382,12 +469,25 @@
             <button type="button" class="btn btn-link" id="limpar-filtros">Limpar filtros</button>
           </div>
         </div>
-        <button type="submit" class="btn btn-primario">BUSCAR</button>
       </form>
 
       <p class="resultado-info" id="resultado-info" aria-live="polite"></p>
       <section class="grade" id="grade-livros" aria-label="Catálogo de livros"></section>
     </section>
+
+    <dialog class="dialog-sugestao" id="dialog-sugestao" aria-labelledby="titulo-sugestao">
+      <form id="form-sugestao">
+        <h2 id="titulo-sugestao">Sugira um livro</h2>
+        <p>Conte qual livro você gostaria de encontrar no catálogo.</p>
+        <label for="descricao-sugestao">Título e autor (ou outras informações):</label>
+        <textarea id="descricao-sugestao" name="descricao" maxlength="500" required></textarea>
+        <p class="mensagem-sugestao" id="mensagem-sugestao" role="status" aria-live="polite"></p>
+        <div class="acoes-sugestao">
+          <button type="button" class="btn btn-link" id="cancelar-sugestao">Cancelar</button>
+          <button type="submit" class="btn btn-primario">Enviar sugestão</button>
+        </div>
+      </form>
+    </dialog>
 
     <section id="detalhe-view" class="detalhe-wrap" hidden>
       <a href="#" class="voltar" id="voltar-catalogo">← Voltar ao catálogo</a>
@@ -432,6 +532,10 @@
     const painelFiltro = document.getElementById("painel-filtro");
     const filtroGenero = document.getElementById("filtro-genero");
     const filtroStatus = document.getElementById("filtro-status");
+    const dialogSugestao = document.getElementById("dialog-sugestao");
+    const formSugestao = document.getElementById("form-sugestao");
+    const descricaoSugestao = document.getElementById("descricao-sugestao");
+    const mensagemSugestao = document.getElementById("mensagem-sugestao");
 
     function toast(mensagem) {
       let el = document.querySelector(".toast");
@@ -619,6 +723,55 @@
     formBusca.addEventListener("submit", (event) => {
       event.preventDefault();
       carregarCatalogo();
+    });
+
+    document.getElementById("nav-sugerir-livro").addEventListener("click", (event) => {
+      event.preventDefault();
+      formSugestao.reset();
+      mensagemSugestao.textContent = "";
+      dialogSugestao.showModal();
+      descricaoSugestao.focus();
+    });
+
+    document.getElementById("cancelar-sugestao").addEventListener("click", () => {
+      dialogSugestao.close();
+    });
+
+    formSugestao.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const descricao = descricaoSugestao.value.trim();
+      if (!descricao) {
+        descricaoSugestao.setCustomValidity("Escreva sua sugestão antes de enviar.");
+        descricaoSugestao.reportValidity();
+        return;
+      }
+
+      descricaoSugestao.setCustomValidity("");
+      const enviar = formSugestao.querySelector('button[type="submit"]');
+      enviar.disabled = true;
+      mensagemSugestao.textContent = "Enviando...";
+
+      try {
+        const resposta = await fetch(`${window.API_BASE}/indicacoes`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ descricao }),
+        });
+        const resultado = await resposta.json().catch(() => ({}));
+        if (!resposta.ok) {
+          const mensagem = resposta.status === 404
+            ? "A rota de sugestões não está ativa. Reinicie o backend e tente novamente."
+            : resultado.error || `Não foi possível enviar a sugestão (HTTP ${resposta.status}).`;
+          throw new Error(mensagem);
+        }
+
+        dialogSugestao.close();
+        toast("Sugestão enviada. Obrigado!");
+      } catch (erro) {
+        mensagemSugestao.textContent = erro.message || "Não foi possível enviar a sugestão.";
+      } finally {
+        enviar.disabled = false;
+      }
     });
 
     campoBusca.addEventListener("input", () => {

@@ -4,6 +4,20 @@ import express from "express";
 import db from "./database.js"
 const router = express.Router();
 
+router.get("/", (req, res) => {
+  try {
+    const livros = db.prepare(`
+      SELECT id, titulo, autor, descricao, imagem, paginas, status, datadepublicacao, sinopse
+      FROM livros
+      ORDER BY titulo COLLATE NOCASE
+    `).all();
+    return res.status(200).json(livros);
+  } catch (error) {
+    console.error("Erro ao listar livros:", error);
+    return res.status(500).json({ error: "Não foi possível carregar os livros." });
+  }
+});
+
 // Rota de teste: http://localhost:3000/livros
 router.get("/search", (req, res) => {
   const { pesquisa, genero, status } = req.query;
@@ -134,6 +148,33 @@ router.get("/:id", (req, res) => {
   } catch (err) {
     console.error("Erro ao buscar livro:", err);
     return res.status(500).json({ error: "Erro interno do servidor." });
+  }
+});
+
+router.delete("/:id", (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "ID do livro inválido." });
+  }
+
+  try {
+    const excluirLivro = db.transaction(() => {
+      const livro = db.prepare("SELECT id FROM livros WHERE id = ?").get(id);
+      if (!livro) return false;
+
+      db.prepare("DELETE FROM livro_genero WHERE livro_id = ?").run(id);
+      db.prepare("DELETE FROM livro_colecao WHERE livro_id = ?").run(id);
+      return db.prepare("DELETE FROM livros WHERE id = ?").run(id).changes > 0;
+    });
+
+    if (!excluirLivro()) {
+      return res.status(404).json({ error: "Livro não encontrado." });
+    }
+
+    return res.status(200).json({ message: "Livro excluído com sucesso." });
+  } catch (error) {
+    console.error("Erro ao excluir livro:", error);
+    return res.status(500).json({ error: "Não foi possível excluir o livro." });
   }
 });
 
@@ -397,7 +438,7 @@ router.post("/create", (req, res) => {
           "DELETE FROM livro_colecao WHERE livro_id = ? AND colecao_id = ?",
         );
         const removerColecoes = db.transaction(() => {
-          for (const colecaoId of colecao_id) {
+          for (const colecaoId of colecao_id) { 
             removerColecao.run(id, colecaoId);
           }
         });

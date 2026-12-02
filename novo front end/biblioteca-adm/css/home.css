@@ -1,0 +1,148 @@
+/* =========================================================
+   HOME (ADM) — busca + grade de livros
+   ========================================================= */
+
+.home {
+  background-color: #e5e5e5;
+}
+
+.home .conteudo {
+  max-width: 1200px;
+  padding: 20px 16px 40px;
+}
+
+/* ---------- BARRA DE BUSCA ---------- */
+.busca {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 18px;
+}
+
+.busca__campo {
+  grid-column: span 4;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px;
+  background-color: var(--cor-campo);
+  border-radius: 2px;
+}
+
+.busca__campo input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+}
+
+.busca__icone,
+.busca__filtro {
+  display: flex;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.busca__icone svg,
+.busca__filtro svg {
+  width: 16px;
+  height: 16px;
+}
+
+.busca .btn {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 8px 0;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+
+/* ---------- GRADE DE LIVROS ---------- */
+.livros {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px 22px;
+  list-style: none;
+}
+
+.livro-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-color: var(--cor-card);
+  padding: 10px 10px 34px;
+  border-radius: 2px;
+}
+
+.livro-card__capa {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background-color: var(--cor-capa);
+  overflow: hidden;
+}
+
+.livro-card__capa img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 919px) and (min-width: 701px) {
+  .busca {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .busca__campo {
+    grid-column: span 3;
+  }
+
+  .livros {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.livro-card__editar {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  display: flex;
+  color: #000;
+}
+
+.livro-card__editar svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 700px) {
+  .busca {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .busca__campo {
+    grid-column: 1 / -1;
+  }
+
+  .busca .btn {
+    grid-column: 2;
+    height: 38px;
+    width: auto;
+    justify-self: end;
+    padding: 8px 14px;
+  }
+
+  .livros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}

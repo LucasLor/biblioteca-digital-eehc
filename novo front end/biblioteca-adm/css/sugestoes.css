@@ -1,0 +1,32 @@
+/* =========================================================
+   SUGESTÕES DE LIVRO (ADM) — lista com botão deletar
+   ========================================================= */
+
+.sugestoes {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.sugestao {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.sugestao__texto {
+  flex: 1;
+  min-height: 13px;
+  padding: 2px 8px;
+  background-color: var(--cor-campo);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.sugestao .btn {
+  font-size: 8px;
+  padding: 3px 6px;
+  min-width: 46px;
+}

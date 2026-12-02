@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca | ADM - Início</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/integracao.css">
+</head>
+<body class="home">
+
+  <!-- ===== HEADER (igual em todas as páginas ADM) ===== -->
+  <header class="header">
+    <a href="home.html" class="header__marca" aria-label="Painel administrativo">
+      <span class="header__logo">
+        <img src="../logo-biblioteca.png" alt="">
+      </span>
+      <span class="header__titulo">
+        <strong>Biblioteca Digital Sílvia Mafra</strong>
+        <span>Escola Estadual Humberto de Campos</span>
+      </span>
+    </a>
+    <nav class="header__navegacao" aria-label="Navegação administrativa">
+      <a href="home.html" aria-current="page">Livros</a>
+      <a href="sugestoes.html">Sugestões</a>
+    </nav>
+    <div class="header__acoes">
+      <button class="header__icone" id="admin-logout" type="button" aria-label="Sair do painel" title="Sair">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== CONTEÚDO: HOME ADM ===== -->
+  <main class="conteudo">
+
+    <!-- Barra de busca -->
+    <form class="busca" action="#" method="get">
+      <div class="busca__campo">
+        <span class="busca__icone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>
+        </span>
+        <input type="search" name="q" placeholder="Pesquisar livro..." aria-label="Pesquisar livro">
+        <button class="busca__filtro" type="button" aria-label="Filtrar">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 3h20l-8 9v8l-4 2V12z"/></svg>
+        </button>
+      </div>
+      <a class="btn" href="livro-form.html" role="button">Adicionar</a>
+    </form>
+
+    <ul class="livros"></ul>
+
+  </main>
+
+  <script src="js/admin.js" defer></script>
+</body>
+</html>

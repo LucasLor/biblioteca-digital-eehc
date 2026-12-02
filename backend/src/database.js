@@ -4,7 +4,9 @@
 import Database from "better-sqlite3";
 import path from "node:path";
 
-const caminhoDoBanco = path.join(import.meta.dirname, "..", "biblioteca.db");
+const caminhoDoBanco = path.resolve(
+  process.env.BIBLIOTECA_DB_PATH || path.join(import.meta.dirname, "..", "biblioteca.db"),
+);
 const db = new Database(caminhoDoBanco);
 
 // Cria as tabelas, se ainda não existirem
@@ -213,6 +215,24 @@ db.exec(`
     descricao TEXT NOT NULL,
     status TEXT NOT NULL
   )
+`);
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS admin_account (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS admin_session (
+    token_hash TEXT PRIMARY KEY,
+    expires_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS password_reset (
+    token_hash TEXT PRIMARY KEY,
+    expires_at TEXT NOT NULL
+  );
 `);
 
 export default db;

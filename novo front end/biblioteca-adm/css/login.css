@@ -1,0 +1,188 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 16px;
+  background: #0087ff;
+  color: #000;
+  font-family: Arial, sans-serif;
+}
+
+.logo {
+  width: 86px;
+  height: 90px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.telas {
+  width: 100%;
+  max-width: 370px;
+  margin-top: 15px;
+}
+
+.card[hidden] {
+  display: none;
+}
+
+.card {
+  width: 100%;
+  min-height: 410px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 38px 45px;
+  background: #dce6f2;
+}
+
+.icone {
+  position: relative;
+  width: 34px;
+  height: 36px;
+  flex-shrink: 0;
+  margin-bottom: 60px;
+}
+
+.icone::before {
+  position: absolute;
+  top: 0;
+  left: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #000;
+  content: "";
+}
+
+.icone::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 34px;
+  height: 15px;
+  border-radius: 17px 17px 0 0;
+  background: #000;
+  content: "";
+}
+
+.titulo {
+  margin: -35px 0 8px;
+  color: #000;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.texto {
+  margin-bottom: 24px;
+  color: #333;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+form {
+  width: 100%;
+}
+
+.campo {
+  width: 100%;
+  margin-bottom: 22px;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+
+.campo input {
+  width: 100%;
+  height: 32px;
+  padding: 0 6px;
+  border: 0;
+  background: #d9d9d9;
+  font-size: 13px;
+}
+
+.campo input:focus-visible {
+  outline: 2px solid #0087ff;
+}
+
+.botao {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 0;
+  background: #0087ff;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.botao:hover {
+  background: #006fd1;
+}
+
+.botao:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.link,
+.voltar-catalogo {
+  margin-top: 16px;
+  color: #0066cc;
+  cursor: pointer;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.link {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+}
+
+.link:hover,
+.voltar-catalogo:hover {
+  text-decoration: underline;
+}
+
+.mensagem {
+  min-height: 1em;
+  margin: -8px 0 10px;
+  color: #333;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.mensagem.is-error {
+  color: #a00000;
+}
+
+.voltar-catalogo {
+  margin-top: 12px;
+}
+
+@media (max-width: 420px) {
+  .card {
+    padding: 34px 30px;
+  }
+}

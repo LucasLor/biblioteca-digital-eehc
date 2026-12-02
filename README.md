@@ -31,3 +31,20 @@ Você precisa ter o Node.js 22 LTS instalado. O `better-sqlite3` usado pelo proj
 Para parar a API, aperte `Ctrl + C` no terminal.
 
 Dica: com `npm run dev` a API reinicia sozinha toda vez que você salvar um arquivo.
+
+## Acesso administrativo
+
+O painel administrativo fica em http://localhost:3000/biblioteca-adm/ e exige uma conta configurada pelo terminal:
+
+1. Na pasta `backend`, instale as dependências e crie a conta:
+
+   ```
+   npm install
+   npm run admin:setup
+   ```
+
+   O assistente pede o e-mail e uma senha de 5 a 128 caracteres (asteriscos aparecem enquanto você digita). Para trocar a senha ou o e-mail, execute o mesmo comando novamente.
+
+2. Para habilitar a recuperação de senha, copie `backend/.env.example` para `backend/.env` e preencha as configurações SMTP com os dados do provedor de e-mail. Em produção, ajuste também `APP_BASE_URL` para o endereço HTTPS público do sistema e `NODE_ENV=production` para ativar o cookie seguro. Não compartilhe nem versione o arquivo `.env`.
+
+3. Inicie o servidor com `npm start`. As páginas e operações de escrita do painel exigem uma sessão administrativa; o catálogo e o envio público de sugestões continuam disponíveis sem login.
