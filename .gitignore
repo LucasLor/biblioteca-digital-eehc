@@ -153,3 +153,6 @@ vite.config.ts.timestamp-*
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Banco de produção (docker-compose)
+/data/

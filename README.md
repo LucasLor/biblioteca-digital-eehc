@@ -30,6 +30,16 @@ Você precisa ter o Node.js 22 LTS instalado. O `better-sqlite3` usado pelo proj
 
 Para parar a API, aperte `Ctrl + C` no terminal.
 
+### Dados iniciais (seed)
+
+O banco começa vazio. Para cadastrar os gêneros e coleções de exemplo, rode na pasta `backend` (só em desenvolvimento):
+
+```
+npm run db:seed
+```
+
+Pode rodar mais de uma vez: nada é duplicado.
+
 Dica: com `npm run dev` a API reinicia sozinha toda vez que você salvar um arquivo.
 
 ## Acesso administrativo
@@ -59,3 +69,13 @@ Respostas: `201` conta criada, `400` dados inválidos, `409` e-mail já cadastra
 2. Para habilitar a recuperação de senha, copie `backend/.env.example` para `backend/.env` e preencha as configurações SMTP com os dados do provedor de e-mail. Em produção, ajuste também `APP_BASE_URL` para o endereço HTTPS público do sistema e `NODE_ENV=production` para ativar o cookie seguro. Não compartilhe nem versione o arquivo `.env`.
 
 3. Inicie o servidor com `npm start`. As páginas e operações de escrita do painel exigem uma sessão administrativa; o catálogo e o envio público de sugestões continuam disponíveis sem login.
+
+## Produção (VM + Docker + Cloudflare Tunnel)
+
+O sistema roda em https://biblioteca.eehc.com.br com `docker compose` (app + túnel da Cloudflare). O banco continua sendo SQLite, salvo na máquina em `data/biblioteca.db`. O seed não é usado em produção.
+
+1. Crie um arquivo `.env` na raiz do projeto com o token do túnel: `TUNNEL_TOKEN=...`
+2. Suba: `docker compose up -d --build`
+3. Crie a conta de administrador: `docker compose exec biblioteca npm run admin:setup`
+
+Para atualizar depois de um `git pull`, rode `docker compose up -d --build` de novo. Faça backup copiando o arquivo `data/biblioteca.db`.

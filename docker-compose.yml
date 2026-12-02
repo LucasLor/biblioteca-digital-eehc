@@ -1,0 +1,28 @@
+# Produção: app + Cloudflare Tunnel.
+# O banco SQLite fica na máquina em ./data/biblioteca.db
+# O token do túnel fica no arquivo .env (TUNNEL_TOKEN=...), que não vai para o git.
+services:
+  biblioteca:
+    build: .
+    image: biblioteca-eehc
+    container_name: biblioteca
+    restart: unless-stopped
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      NODE_ENV: production
+      APP_BASE_URL: https://biblioteca.eehc.com.br
+      BIBLIOTECA_DB_PATH: /data/biblioteca.db
+    volumes:
+      - ./data:/data
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: biblioteca-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on:
+      - biblioteca

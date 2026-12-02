@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+**/.env
+backend/test
+codigo do fessor
