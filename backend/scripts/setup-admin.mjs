@@ -66,16 +66,17 @@ async function main() {
 
   const passwordHash = await hashPassword(password);
   const saveAccount = db.transaction(() => {
-    db.prepare(`
-      INSERT INTO admin_account (id, email, password_hash)
-      VALUES (1, ?, ?)
-      ON CONFLICT(id) DO UPDATE SET email = excluded.email, password_hash = excluded.password_hash
-    `).run(email, passwordHash);
-    db.prepare("DELETE FROM admin_session").run();
-    db.prepare("DELETE FROM password_reset").run();
+    const { id } = db.prepare(`
+      INSERT INTO admin_account (email, password_hash)
+      VALUES (?, ?)
+      ON CONFLICT(email) DO UPDATE SET password_hash = excluded.password_hash
+      RETURNING id
+    `).get(email, passwordHash);
+    db.prepare("DELETE FROM admin_session WHERE account_id = ?").run(id);
+    db.prepare("DELETE FROM password_reset WHERE account_id = ?").run(id);
   });
   saveAccount();
-  console.log("Conta administrativa configurada. As sessões anteriores foram encerradas.");
+  console.log("Conta administrativa configurada. As sessões anteriores dessa conta foram encerradas.");
 }
 
 main()

@@ -34,7 +34,18 @@ Dica: com `npm run dev` a API reinicia sozinha toda vez que você salvar um arqu
 
 ## Acesso administrativo
 
-O painel administrativo fica em http://localhost:3000/biblioteca-adm/ e exige uma conta configurada pelo terminal:
+O painel administrativo fica em http://localhost:3000/biblioteca-adm/ e exige uma conta de administrador.
+
+Para criar uma conta pela API (rota aberta, ainda não há tela de cadastro):
+
+```
+POST /auth/register
+Content-Type: application/json
+
+{ "email": "voce@exemplo.com", "password": "minimo-5-caracteres" }
+```
+
+Respostas: `201` conta criada, `400` dados inválidos, `409` e-mail já cadastrado. Depois é só entrar pela tela de login. Também é possível criar ou trocar a senha de uma conta pelo terminal:
 
 1. Na pasta `backend`, instale as dependências e crie a conta:
 
@@ -43,7 +54,7 @@ O painel administrativo fica em http://localhost:3000/biblioteca-adm/ e exige um
    npm run admin:setup
    ```
 
-   O assistente pede o e-mail e uma senha de 5 a 128 caracteres (asteriscos aparecem enquanto você digita). Para trocar a senha ou o e-mail, execute o mesmo comando novamente.
+   O assistente pede o e-mail e uma senha de 5 a 128 caracteres (asteriscos aparecem enquanto você digita). Para trocar a senha de uma conta, execute o mesmo comando com o mesmo e-mail.
 
 2. Para habilitar a recuperação de senha, copie `backend/.env.example` para `backend/.env` e preencha as configurações SMTP com os dados do provedor de e-mail. Em produção, ajuste também `APP_BASE_URL` para o endereço HTTPS público do sistema e `NODE_ENV=production` para ativar o cookie seguro. Não compartilhe nem versione o arquivo `.env`.
 
