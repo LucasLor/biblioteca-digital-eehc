@@ -1,0 +1,98 @@
+.categorias h1 {
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.categorias__grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.categoria {
+  min-width: 0;
+  padding: 20px;
+  border-radius: 6px;
+  background: #f2f3f5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.categoria h2 {
+  margin-bottom: 14px;
+  font-size: 18px;
+}
+
+.categoria__form label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.categoria__entrada {
+  display: flex;
+  gap: 8px;
+}
+
+.categoria__entrada input {
+  min-width: 0;
+  flex: 1;
+  height: 38px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  padding: 0 10px;
+  background: #fff;
+}
+
+.categoria__lista {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.categoria__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.categoria__nome {
+  overflow-wrap: anywhere;
+}
+
+.categoria__acoes {
+  display: flex;
+  gap: 6px;
+}
+
+.categoria__acoes .btn {
+  min-height: 30px;
+  padding: 5px 9px;
+}
+
+.categoria__item-editando {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.categoria__item-editando input {
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #999;
+  border-radius: 3px;
+}
+
+@media (max-width: 700px) {
+  .categorias__grade {
+    grid-template-columns: 1fr;
+  }
+
+  .categoria__entrada {
+    flex-direction: column;
+  }
+}

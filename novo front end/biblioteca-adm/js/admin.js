@@ -204,6 +204,10 @@ async function initBookForm() {
   preview.hidden = true;
   coverLabel.prepend(preview);
 
+  const removeCoverButton = document.getElementById("btn-remover-capa");
+  removeCoverButton.disabled = true;
+  let coverRemoved = false;
+
   const deleteBookButton = document.getElementById("btn-deletar-livro");
   deleteBookButton.disabled = true;
   deleteBookButton.title = "Selecione um livro existente para excluir.";
@@ -212,9 +216,28 @@ async function initBookForm() {
   coverInput.addEventListener("change", () => {
     const file = coverInput.files[0];
     if (file) {
+      coverRemoved = false;
+      removeCoverButton.disabled = false;
       preview.src = URL.createObjectURL(file);
       preview.hidden = false;
     }
+  });
+
+  coverUrl.addEventListener("input", () => {
+    if (coverUrl.value.trim()) {
+      coverRemoved = false;
+      removeCoverButton.disabled = false;
+    }
+  });
+
+  removeCoverButton.addEventListener("click", () => {
+    coverRemoved = true;
+    coverInput.value = "";
+    coverUrl.value = "";
+    preview.removeAttribute("src");
+    preview.hidden = true;
+    removeCoverButton.disabled = true;
+    showMessage(feedback, "A foto será removida ao salvar.");
   });
 
   let genresData;
@@ -246,6 +269,7 @@ async function initBookForm() {
       if (book.imagem) {
         preview.src = book.imagem;
         preview.hidden = false;
+        removeCoverButton.disabled = false;
       }
       setPublicationDate(book.datadepublicacao);
     } else {
@@ -329,8 +353,16 @@ async function initBookForm() {
 
     try {
       const file = coverInput.files[0];
-      const image = file ? await readCoverFile(file) : coverUrl.value.trim() || book?.imagem;
-      if (!image) throw new Error("Informe a URL ou selecione uma imagem para a capa.");
+      let image;
+      if (coverRemoved) {
+        image = "";
+      } else {
+        image = file ? await readCoverFile(file) : coverUrl.value.trim() || book?.imagem || "";
+      }
+
+      if (!book && !image) {
+        throw new Error("Informe a URL ou selecione uma imagem para a capa.");
+      }
 
       const payload = {
         titulo: document.getElementById("titulo").value.trim(),
@@ -383,6 +415,176 @@ async function initBookForm() {
     } finally {
       submit.disabled = false;
     }
+  });
+}
+
+function initCategories() {
+  const collectionForm = document.getElementById("form-colecao");
+  if (!collectionForm) return;
+
+  const genreForm = document.getElementById("form-genero");
+
+  const setupCategory = ({ form, list, feedback, endpoint, singular }) => {
+    let items = [];
+
+    const render = () => {
+      list.replaceChildren();
+      if (items.length === 0) {
+        showMessage(feedback, `Nenhum(a) ${singular} cadastrada.`);
+        return;
+      }
+
+      for (const item of items) {
+        const row = document.createElement("li");
+        row.className = "categoria__item";
+
+        const name = document.createElement("span");
+        name.className = "categoria__nome";
+        name.textContent = item.nome;
+
+        const actions = document.createElement("div");
+        actions.className = "categoria__acoes";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "btn";
+        editButton.textContent = "Editar";
+        editButton.addEventListener("click", () => {
+          row.replaceChildren();
+          row.className = "categoria__item categoria__item-editando";
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.value = item.nome;
+          input.maxLength = 100;
+          input.setAttribute("aria-label", `Novo nome do(a) ${singular}`);
+
+          const editActions = document.createElement("div");
+          editActions.className = "categoria__acoes";
+
+          const saveButton = document.createElement("button");
+          saveButton.type = "button";
+          saveButton.className = "btn";
+          saveButton.textContent = "Salvar";
+          saveButton.addEventListener("click", async () => {
+            const nome = input.value.trim();
+            if (!nome) {
+              showMessage(feedback, `Informe o nome do(a) ${singular}.`, true);
+              input.focus();
+              return;
+            }
+
+            saveButton.disabled = true;
+            try {
+              await apiRequest(`${endpoint}/${encodeURIComponent(item.id)}`, {
+                method: "PUT",
+                body: JSON.stringify({ nome }),
+              });
+              item.nome = nome;
+              row.className = "categoria__item";
+              render();
+              showMessage(feedback, `${singular[0].toUpperCase()}${singular.slice(1)} atualizado(a) com sucesso.`);
+            } catch (error) {
+              saveButton.disabled = false;
+              showMessage(feedback, `Não foi possível atualizar: ${error.message}`, true);
+            }
+          });
+
+          const cancelButton = document.createElement("button");
+          cancelButton.type = "button";
+          cancelButton.className = "btn";
+          cancelButton.textContent = "Cancelar";
+          cancelButton.addEventListener("click", render);
+
+          editActions.append(saveButton, cancelButton);
+          row.append(input, editActions);
+          input.focus();
+          input.select();
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "btn";
+        deleteButton.textContent = "Excluir";
+        deleteButton.addEventListener("click", async () => {
+          if (!window.confirm(`Deseja excluir "${item.nome}"?`)) return;
+          deleteButton.disabled = true;
+          try {
+            await apiRequest(`${endpoint}/${encodeURIComponent(item.id)}`, {
+              method: "DELETE",
+            });
+            items = items.filter(({ id }) => id !== item.id);
+            render();
+            showMessage(feedback, `${singular[0].toUpperCase()}${singular.slice(1)} excluído(a) com sucesso.`);
+          } catch (error) {
+            deleteButton.disabled = false;
+            showMessage(feedback, `Não foi possível excluir: ${error.message}`, true);
+          }
+        });
+
+        actions.append(editButton, deleteButton);
+        row.append(name, actions);
+        list.append(row);
+      }
+
+      showMessage(feedback, `${items.length} cadastro(s) encontrado(s).`);
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = form.elements.nome;
+      const nome = input.value.trim();
+      if (!nome) {
+        showMessage(feedback, `Informe o nome do(a) ${singular}.`, true);
+        input.focus();
+        return;
+      }
+
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      showMessage(feedback, "Salvando...");
+      try {
+        const created = await apiRequest(endpoint, {
+          method: "POST",
+          body: JSON.stringify({ nome }),
+        });
+        items.push(created);
+        items.sort((a, b) => a.id - b.id);
+        input.value = "";
+        render();
+        showMessage(feedback, `${singular[0].toUpperCase()}${singular.slice(1)} cadastrado(a) com sucesso.`);
+      } catch (error) {
+        showMessage(feedback, `Não foi possível cadastrar: ${error.message}`, true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    showMessage(feedback, "Carregando...");
+    apiRequest(endpoint)
+      .then((data) => {
+        items = data;
+        render();
+      })
+      .catch((error) => {
+        showMessage(feedback, `Não foi possível carregar os dados: ${error.message}`, true);
+      });
+  };
+
+  setupCategory({
+    form: collectionForm,
+    list: document.getElementById("lista-colecoes"),
+    feedback: document.getElementById("feedback-colecoes"),
+    endpoint: "/colecoes",
+    singular: "coleção",
+  });
+
+  setupCategory({
+    form: genreForm,
+    list: document.getElementById("lista-generos"),
+    feedback: document.getElementById("feedback-generos"),
+    endpoint: "/genero",
+    singular: "gênero",
   });
 }
 
@@ -462,5 +664,6 @@ function initLogout() {
 
 initHome();
 initBookForm();
+initCategories();
 initSuggestions();
 initLogout();
