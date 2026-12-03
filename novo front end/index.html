@@ -633,6 +633,27 @@
       return Array.isArray(dados) ? dados.map(normalizarLivro) : [];
     }
 
+    async function carregarGeneros() {
+      const resposta = await fetch(`${window.API_BASE}/genero`);
+      if (!resposta.ok) {
+        const erro = await resposta.json().catch(() => ({}));
+        throw new Error(erro.error || "Não foi possível carregar os gêneros.");
+      }
+
+      const generos = await resposta.json();
+      if (!Array.isArray(generos)) {
+        throw new Error("A resposta de gêneros é inválida.");
+      }
+
+      const opcoes = generos
+        .map((genero) => genero.nome)
+        .filter((nome) => typeof nome === "string" && nome.trim())
+        .sort((a, b) => a.localeCompare(b, "pt-BR"))
+        .map((nome) => new Option(nome, nome));
+
+      filtroGenero.replaceChildren(new Option("Todos", "todos"), ...opcoes);
+    }
+
     async function buscarLivroPorId(id) {
       const resposta = await fetch(`${window.API_BASE}/livros/${encodeURIComponent(id)}`);
       if (!resposta.ok) {
@@ -657,14 +678,6 @@
 
         const lista = await buscarLivros({ pesquisa, genero, status });
         grade.replaceChildren(...lista.map(criarCard));
-
-        const generos = [...new Set(lista.flatMap((l) => l.generos || []))].sort();
-        const valoresAtuais = Array.from(filtroGenero.options).map((op) => op.value);
-        for (const generoItem of generos) {
-          if (!valoresAtuais.includes(generoItem)) {
-            filtroGenero.add(new Option(generoItem, generoItem));
-          }
-        }
 
         const filtrosAtivos = Boolean(pesquisa || genero !== "todos" || status !== "todos");
         btnFiltro.classList.toggle("ativo", Boolean(genero !== "todos" || status !== "todos"));
@@ -809,7 +822,17 @@
       carregarCatalogo();
     });
 
-    carregarCatalogo();
+    async function inicializarCatalogo() {
+      try {
+        await carregarGeneros();
+      } catch (erro) {
+        info.textContent = erro.message || "Não foi possível carregar os gêneros.";
+        toast(info.textContent);
+      }
+      await carregarCatalogo();
+    }
+
+    inicializarCatalogo();
   </script>
 </body>
 </html>
