@@ -23,6 +23,7 @@
     </a>
     <nav class="header__navegacao" aria-label="Navegação administrativa">
       <a href="home.html" aria-current="page">Livros</a>
+      <a href="colecoes-generos.html">Coleções e gêneros</a>
       <a href="sugestoes.html">Sugestões</a>
     </nav>
     <div class="header__acoes">
@@ -39,11 +40,14 @@
       <div class="livro-form__topo">
 
         <!-- Upload da capa -->
-        <label class="upload" for="capa" aria-label="Enviar capa do livro">
-          <!-- <img class="upload__preview" src="" alt="Capa"> -->
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M6 9l6-6 6 6"/><path d="M3 15v5h18v-5"/></svg>
-          <input type="file" id="capa" name="capa" accept="image/*">
-        </label>
+        <div class="capa-controles">
+          <label class="upload" for="capa" aria-label="Enviar capa do livro">
+            <!-- <img class="upload__preview" src="" alt="Capa"> -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M6 9l6-6 6 6"/><path d="M3 15v5h18v-5"/></svg>
+            <input type="file" id="capa" name="capa" accept="image/*">
+          </label>
+          <button class="btn capa-controles__remover" type="button" id="btn-remover-capa">Remover foto</button>
+        </div>
 
         <!-- Campos -->
         <div class="campos">

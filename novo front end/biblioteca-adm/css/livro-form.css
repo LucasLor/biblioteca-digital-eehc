@@ -10,6 +10,21 @@
 }
 
 /* ---------- UPLOAD DE CAPA ---------- */
+.capa-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.capa-controles__remover {
+  width: 100%;
+}
+
+.capa-controles__remover:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .upload {
   position: relative;
   display: flex;
@@ -173,6 +188,11 @@
   }
 
   .upload {
+    max-width: 220px;
+    margin: 0 auto;
+  }
+
+  .capa-controles {
     max-width: 220px;
     margin: 0 auto;
   }

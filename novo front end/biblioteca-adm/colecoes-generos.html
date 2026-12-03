@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca | ADM - Coleções e gêneros</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/colecoes-generos.css">
+  <link rel="stylesheet" href="css/integracao.css">
+</head>
+<body>
+  <header class="header">
+    <a href="home.html" class="header__marca" aria-label="Painel administrativo">
+      <span class="header__logo">
+        <img src="../logo-biblioteca.png" alt="">
+      </span>
+      <span class="header__titulo">
+        <strong>Biblioteca Digital Sílvia Mafra</strong>
+        <span>Escola Estadual Humberto de Campos</span>
+      </span>
+    </a>
+    <nav class="header__navegacao" aria-label="Navegação administrativa">
+      <a href="home.html">Livros</a>
+      <a href="colecoes-generos.html" aria-current="page">Coleções e gêneros</a>
+      <a href="sugestoes.html">Sugestões</a>
+    </nav>
+    <div class="header__acoes">
+      <button class="header__icone" id="admin-logout" type="button" aria-label="Sair do painel" title="Sair">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h7a2 2 0 0 1-2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="conteudo categorias">
+    <h1>Coleções e gêneros</h1>
+
+    <div class="categorias__grade">
+      <section class="categoria" aria-labelledby="titulo-colecoes">
+        <h2 id="titulo-colecoes">Coleções</h2>
+        <form class="categoria__form" id="form-colecao">
+          <label for="nome-colecao">Nome da coleção</label>
+          <div class="categoria__entrada">
+            <input type="text" id="nome-colecao" name="nome" maxlength="100" required>
+            <button class="btn" type="submit">Cadastrar</button>
+          </div>
+        </form>
+        <p class="admin-feedback" id="feedback-colecoes" role="status" aria-live="polite"></p>
+        <ul class="categoria__lista" id="lista-colecoes"></ul>
+      </section>
+
+      <section class="categoria" aria-labelledby="titulo-generos">
+        <h2 id="titulo-generos">Gêneros</h2>
+        <form class="categoria__form" id="form-genero">
+          <label for="nome-genero">Nome do gênero</label>
+          <div class="categoria__entrada">
+            <input type="text" id="nome-genero" name="nome" maxlength="100" required>
+            <button class="btn" type="submit">Cadastrar</button>
+          </div>
+        </form>
+        <p class="admin-feedback" id="feedback-generos" role="status" aria-live="polite"></p>
+        <ul class="categoria__lista" id="lista-generos"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/admin.js" defer></script>
+</body>
+</html>

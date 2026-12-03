@@ -299,7 +299,7 @@ router.post("/create", (req, res) => {
     updateData.paginas === null ||
     updateData.paginas === "" ||
     typeof updateData.imagem !== "string" ||
-    !updateData.imagem.trim()
+    (updateData.imagem !== "" && !updateData.imagem.trim())
   ) {
     return res.status(400).json({ error: "Parâmetros de criação inválidos." });
   }
