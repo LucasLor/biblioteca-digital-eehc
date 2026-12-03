@@ -38,10 +38,9 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const baseUrl = `http://127.0.0.1:${server.address().port}`;
 const password = "uma-senha-segura-123";
 const passwordHash = await hashPassword(password);
-db.prepare("INSERT INTO admin_account (id, email, password_hash) VALUES (1, ?, ?)").run(
-  "admin@example.com",
-  passwordHash,
-);
+const { lastInsertRowid: accountId } = db.prepare(
+  "INSERT INTO admin_account (email, password_hash) VALUES (?, ?)",
+).run("admin@example.com", passwordHash);
 
 after(async () => {
   await new Promise((resolve, reject) => {
@@ -101,8 +100,9 @@ test("login rejeita credenciais inválidas e protege endpoints administrativos",
 
   const resetToken = "test-password-reset-token";
   const tokenHash = createHash("sha256").update(resetToken).digest("hex");
-  db.prepare("INSERT INTO password_reset (token_hash, expires_at) VALUES (?, ?)").run(
+  db.prepare("INSERT INTO password_reset (token_hash, account_id, expires_at) VALUES (?, ?, ?)").run(
     tokenHash,
+    accountId,
     new Date(Date.now() + 60_000).toISOString(),
   );
   const shortPasswordReset = await fetch(`${baseUrl}/auth/reset-password`, {
@@ -133,4 +133,28 @@ test("login rejeita credenciais inválidas e protege endpoints administrativos",
     body: JSON.stringify({ email: "admin@example.com", password: newPassword }),
   });
   assert.equal(newPasswordLogin.status, 200);
+});
+
+test("register cria contas, valida os dados e permite login com a conta nova", async () => {
+  const post = (path, body) => fetch(`${baseUrl}/auth/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  assert.equal((await post("register", { email: "invalido", password: "12345" })).status, 400);
+  assert.equal((await post("register", { email: "novo@example.com", password: "1234" })).status, 400);
+
+  const created = await post("register", { email: " Novo@Example.com ", password: "senha-do-novo" });
+  assert.equal(created.status, 201);
+  assert.equal((await post("register", { email: "novo@example.com", password: "outra-senha" })).status, 409);
+
+  const login = await post("login", { email: "novo@example.com", password: "senha-do-novo" });
+  assert.equal(login.status, 200);
+  const sessionCookie = login.headers.get("set-cookie").split(";")[0];
+  const me = await fetch(`${baseUrl}/protected`, { headers: { Cookie: sessionCookie } });
+  assert.deepEqual(await me.json(), { email: "novo@example.com" });
+
+  assert.equal((await post("login", { email: "novo@example.com", password: "errada" })).status, 401);
+  assert.equal((await post("login", { email: "naoexiste@example.com", password: "senha-do-novo" })).status, 401);
 });

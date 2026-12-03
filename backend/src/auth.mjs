@@ -10,6 +10,7 @@ const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
 const RESET_DURATION_MS = 30 * 60 * 1000;
 const loginAttempts = new Map();
 const recoveryAttempts = new Map();
+const registerAttempts = new Map();
 
 function hashToken(token) {
   return createHash("sha256").update(token).digest("hex");
@@ -28,7 +29,7 @@ function getAdminSession(request) {
   const session = db.prepare(`
     SELECT admin_account.email
     FROM admin_session
-    JOIN admin_account ON admin_account.id = 1
+    JOIN admin_account ON admin_account.id = admin_session.account_id
     WHERE admin_session.token_hash = ? AND admin_session.expires_at > ?
   `).get(hashToken(token), new Date().toISOString());
 
@@ -80,6 +81,7 @@ function createRateLimit(store, limit, windowMs) {
 
 const limitLogin = createRateLimit(loginAttempts, 10, 15 * 60 * 1000);
 const limitRecovery = createRateLimit(recoveryAttempts, 5, 15 * 60 * 1000);
+const limitRegister = createRateLimit(registerAttempts, 10, 15 * 60 * 1000);
 
 export function requireAdmin(request, response, next) {
   if (getAdminSession(request)) return next();
@@ -121,6 +123,30 @@ export function adminPageGuard(request, response, next) {
   return next();
 }
 
+// Cria uma conta de administrador. Rota aberta (sem login), a pedido do projeto.
+router.post("/register", limitRegister, async (request, response) => {
+  const { email, password } = request.body ?? {};
+  const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
+    return response.status(400).json({ error: "Informe um e-mail válido." });
+  }
+  if (typeof password !== "string" || password.length < 5 || password.length > 128) {
+    return response.status(400).json({ error: "A senha deve ter entre 5 e 128 caracteres." });
+  }
+
+  try {
+    const passwordHash = await hashPassword(password);
+    db.prepare("INSERT INTO admin_account (email, password_hash) VALUES (?, ?)").run(normalizedEmail, passwordHash);
+    return response.status(201).json({ message: "Conta criada com sucesso." });
+  } catch (error) {
+    if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      return response.status(409).json({ error: "Já existe uma conta com este e-mail." });
+    }
+    console.error("Erro ao criar conta:", error);
+    return response.status(500).json({ error: "Não foi possível criar a conta." });
+  }
+});
+
 router.post("/login", limitLogin, async (request, response) => {
   const { email, password } = request.body ?? {};
   if (typeof email !== "string" || typeof password !== "string") {
@@ -129,21 +155,18 @@ router.post("/login", limitLogin, async (request, response) => {
 
   try {
     const account = db.prepare(
-      "SELECT email, password_hash FROM admin_account WHERE id = 1",
-    ).get();
-    if (!account) {
-      return response.status(503).json({ error: "A conta administrativa ainda não foi configurada." });
-    }
+      "SELECT id, password_hash FROM admin_account WHERE email = ?",
+    ).get(email.trim().toLowerCase());
 
-    const validPassword = await verifyPassword(password, account.password_hash);
-    if (account.email !== email.trim().toLowerCase() || !validPassword) {
+    const validPassword = account && await verifyPassword(password, account.password_hash);
+    if (!validPassword) {
       return response.status(401).json({ error: "E-mail ou senha incorretos." });
     }
 
     const token = randomBytes(32).toString("base64url");
     const expiresAt = new Date(Date.now() + SESSION_DURATION_MS).toISOString();
     db.prepare("DELETE FROM admin_session WHERE expires_at <= ?").run(new Date().toISOString());
-    db.prepare("INSERT INTO admin_session (token_hash, expires_at) VALUES (?, ?)").run(hashToken(token), expiresAt);
+    db.prepare("INSERT INTO admin_session (token_hash, account_id, expires_at) VALUES (?, ?, ?)").run(hashToken(token), account.id, expiresAt);
     setSessionCookie(response, token, SESSION_DURATION_MS / 1000);
     return response.status(200).json({ message: "Login realizado com sucesso." });
   } catch (error) {
@@ -173,12 +196,12 @@ router.post("/forgot-password", limitRecovery, async (request, response) => {
   }
 
   try {
-    const account = db.prepare("SELECT email FROM admin_account WHERE id = 1").get();
-    if (account?.email === email) {
+    const account = db.prepare("SELECT id, email FROM admin_account WHERE email = ?").get(email);
+    if (account) {
       const token = randomBytes(32).toString("base64url");
       const expiresAt = new Date(Date.now() + RESET_DURATION_MS).toISOString();
-      db.prepare("DELETE FROM password_reset").run();
-      db.prepare("INSERT INTO password_reset (token_hash, expires_at) VALUES (?, ?)").run(hashToken(token), expiresAt);
+      db.prepare("DELETE FROM password_reset WHERE account_id = ?").run(account.id);
+      db.prepare("INSERT INTO password_reset (token_hash, account_id, expires_at) VALUES (?, ?, ?)").run(hashToken(token), account.id, expiresAt);
 
       const baseUrl = (process.env.APP_BASE_URL || "http://localhost:3000").replace(/\/+$/, "");
       const resetUrl = `${baseUrl}/biblioteca-adm/login.html?token=${encodeURIComponent(token)}`;
@@ -227,7 +250,7 @@ router.post("/reset-password", async (request, response) => {
   try {
     const tokenHash = hashToken(token);
     const resetRequest = db.prepare(
-      "SELECT token_hash FROM password_reset WHERE token_hash = ? AND expires_at > ?",
+      "SELECT account_id FROM password_reset WHERE token_hash = ? AND expires_at > ?",
     ).get(tokenHash, new Date().toISOString());
     if (!resetRequest) {
       return response.status(400).json({ error: "Este link expirou ou já foi utilizado. Solicite outro." });
@@ -235,9 +258,9 @@ router.post("/reset-password", async (request, response) => {
 
     const passwordHash = await hashPassword(password);
     const updatePassword = db.transaction(() => {
-      db.prepare("UPDATE admin_account SET password_hash = ? WHERE id = 1").run(passwordHash);
-      db.prepare("DELETE FROM password_reset").run();
-      db.prepare("DELETE FROM admin_session").run();
+      db.prepare("UPDATE admin_account SET password_hash = ? WHERE id = ?").run(passwordHash, resetRequest.account_id);
+      db.prepare("DELETE FROM password_reset WHERE account_id = ?").run(resetRequest.account_id);
+      db.prepare("DELETE FROM admin_session WHERE account_id = ?").run(resetRequest.account_id);
     });
     updatePassword();
     clearSessionCookie(response);

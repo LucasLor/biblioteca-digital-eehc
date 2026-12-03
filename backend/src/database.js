@@ -217,22 +217,44 @@ db.exec(`
   )
 `);
 
+// Contas de administrador e login.
+// Migração: bancos antigos aceitavam só uma conta (id = 1) e as sessões não tinham dono.
+const contaAntiga = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'admin_account'").get();
+const precisaMigrar = contaAntiga?.sql.includes("CHECK (id = 1)") ?? false;
+if (precisaMigrar) {
+  db.exec(`
+    DROP TABLE IF EXISTS admin_session;
+    DROP TABLE IF EXISTS password_reset;
+    ALTER TABLE admin_account RENAME TO admin_account_antiga;
+  `);
+}
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS admin_account (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL
   );
 
   CREATE TABLE IF NOT EXISTS admin_session (
     token_hash TEXT PRIMARY KEY,
+    account_id INTEGER NOT NULL REFERENCES admin_account(id),
     expires_at TEXT NOT NULL
   );
 
   CREATE TABLE IF NOT EXISTS password_reset (
     token_hash TEXT PRIMARY KEY,
+    account_id INTEGER NOT NULL REFERENCES admin_account(id),
     expires_at TEXT NOT NULL
   );
 `);
+
+if (precisaMigrar) {
+  db.exec(`
+    INSERT INTO admin_account (id, email, password_hash)
+      SELECT id, email, password_hash FROM admin_account_antiga;
+    DROP TABLE admin_account_antiga;
+  `);
+}
 
 export default db;
